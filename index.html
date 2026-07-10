@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nuestra Historia - Un Viaje de Amor</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Una experiencia interactiva y mágica que recrea un libro físico de amor, con animaciones en 3D realistas, detalles dorados y una atmósfera romántica.">
+  <meta name="keywords" content="libro romantico, libro 3d, amor, experiencia interactiva, regalo virtual, frases de amor">
+  <meta name="author" content="Antigravity">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Montserrat para la interfaz, Playfair Display para títulos, Great Vibes y Sacramento para manuscritos -->
+  <link href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400;1,700&family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@400;700&family=Great+Vibes&family=Montserrat:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Sacramento&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Cinematic Curtain Overlay -->
+  <div id="intro-curtain"></div>
+
+  <!-- Background Particles -->
+  <canvas id="particles-canvas"></canvas>
+  
+  <!-- Ambient Light Vignette -->
+  <div class="ambient-overlay"></div>
+  
+  <!-- Audio Toggle (Optional Web Audio API synthesis for page turn sound) -->
+  <button id="audio-toggle" class="audio-btn muted" aria-label="Activar sonido de página">
+    <svg class="sound-icon-on" viewBox="0 0 24 24" width="20" height="20">
+      <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" fill="currentColor"/>
+    </svg>
+    <svg class="sound-icon-off" viewBox="0 0 24 24" width="20" height="20">
+      <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.21.05-.42.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" fill="currentColor"/>
+    </svg>
+  </button>
+
+  <!-- Main Viewport Wrapper (Handles responsive scaling via transform) -->
+  <div class="viewport-wrapper">
+    
+    <!-- The Book Container -->
+    <div id="book" class="book-container">
+      
+      <!-- LEAF 1: Front Cover & Inside Front Cover (Page 1) -->
+      <div class="leaf" id="leaf-1">
+        
+        <!-- FRONT: Front Cover -->
+        <div class="page page-front cover-front">
+          <div class="cover-border">
+            <!-- Victorian Ornamental Frame & Engraving SVG -->
+            <svg class="gold-frame" viewBox="0 0 400 550" preserveAspectRatio="none">
+              <defs>
+                <!-- Antique Gold Gradient -->
+                <linearGradient id="antique-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#735427" />
+                  <stop offset="20%" stop-color="#d4af37" />
+                  <stop offset="40%" stop-color="#fff4d0" />
+                  <stop offset="60%" stop-color="#e5c158" />
+                  <stop offset="80%" stop-color="#b89775" />
+                  <stop offset="100%" stop-color="#4e3b1c" />
+                </linearGradient>
+              </defs>
+
+              <!-- Faint Watermark Engravings (Rose and crescent moon behind title) -->
+              <!-- Crescent Moon -->
+              <path d="M 200,165 A 72,72 0 1,0 200,309 A 60,60 0 1,1 200,165" fill="url(#antique-gold-grad)" opacity="0.07" />
+              <!-- Ornate Heart -->
+              <path d="M 200,205 C 195,193 175,193 175,213 C 175,233 200,253 200,261 C 200,253 225,233 225,213 C 225,193 205,193 200,205 Z" fill="none" stroke="url(#antique-gold-grad)" stroke-width="1" opacity="0.05" />
+              <!-- Subtle central flower -->
+              <path d="M 200,223 C 196,215 190,215 190,221 C 190,227 200,232 200,235 C 200,232 210,227 210,221 C 210,215 204,215 200,223 Z" fill="none" stroke="url(#antique-gold-grad)" stroke-width="0.8" opacity="0.06" />
+
+              <!-- Victorian Border Frames -->
+              <!-- Outer Frame Rect -->
+              <rect x="18" y="18" width="364" height="514" rx="10" fill="none" stroke="url(#antique-gold-grad)" stroke-width="1.6" />
+              <!-- Inner Frame Rect (Dotted/Dashed) -->
+              <rect x="24" y="24" width="352" height="502" rx="8" fill="none" stroke="url(#antique-gold-grad)" stroke-width="0.6" stroke-dasharray="2 3" opacity="0.75" />
+
+              <!-- Corner Filigree Ornaments -->
+              <!-- Top-Left -->
+              <path d="M 18,50 C 18,35 35,18 50,18" fill="none" stroke="url(#antique-gold-grad)" stroke-width="1.5" />
+              <path d="M 28,28 Q 45,45 60,28 T 80,28" fill="none" stroke="url(#antique-gold-grad)" stroke-width="0.8" />
+              <path d="M 28,28 Q 28,45 28,60 T 28,80" fill="none" stroke="url(#antique-gold-grad)" stroke-width="0.8" />
+              <circle cx="28" cy="28" r="3" fill="url(#antique-gold-grad)" />
+              <circle cx="42" cy="42" r="1.5" fill="url(#antique-gold-grad)" />
+
+              <!-- Top-Right -->
+              <path d="M 382,50 C 382,35 365,18 350,18" fill="none" stroke="url(#antique-gold-grad)" stroke-width="1.5" />
+              <path d="M 372,28 Q 355,45 340,28 T 320,28" fill="none" stroke="url(#antique-gold-grad)" stroke-width="0.8" />
+              <path d="M 372,28 Q 372,45 372,60 T 372,80" fill="none" stroke="url(#antique-gold-grad)" stroke-width="0.8" />
+              <circle cx="372" cy="28" r="3" fill="url(#antique-gold-grad)" />
+              <circle cx="358" cy="42" r="1.5" fill="url(#antique-gold-grad)" />
+
+              <!-- Bottom-Left -->
+              <path d="M 18,500 C 18,515 35,532 50,532" fill="none" stroke="url(#antique-gold-grad)" stroke-width="1.5" />
+              <path d="M 28,522 Q 45,505 60,522 T 80,522" fill="none" stroke="url(#antique-gold-grad)" stroke-width="0.8" />
+              <path d="M 28,522 Q 28,505 28,490 T 28,470" fill="none" stroke="url(#antique-gold-grad)" stroke-width="0.8" />
+              <circle cx="28" cy="522" r="3" fill="url(#antique-gold-grad)" />
+              <circle cx="42" cy="508" r="1.5" fill="url(#antique-gold-grad)" />
+
+              <!-- Bottom-Right -->
+              <path d="M 382,500 C 382,515 365,532 350,532" fill="none" stroke="url(#antique-gold-grad)" stroke-width="1.5" />
+              <path d="M 372,522 Q 355,505 340,522 T 320,522" fill="none" stroke="url(#antique-gold-grad)" stroke-width="0.8" />
+              <path d="M 372,522 Q 372,505 372,490 T 372,470" fill="none" stroke="url(#antique-gold-grad)" stroke-width="0.8" />
+              <circle cx="372" cy="522" r="3" fill="url(#antique-gold-grad)" />
+              <circle cx="358" cy="508" r="1.5" fill="url(#antique-gold-grad)" />
+
+              <!-- Climbing Vines, Leaves and Stars -->
+              <!-- Left Border Vine -->
+              <path d="M 18,100 Q 28,140 18,180 T 18,260 T 18,340 T 18,420 T 18,480" fill="none" stroke="url(#antique-gold-grad)" stroke-width="0.8" />
+              <path d="M 18,130 C 23,125 28,125 25,135 Z" fill="url(#antique-gold-grad)" />
+              <path d="M 18,210 C 13,205 8,205 11,215 Z" fill="url(#antique-gold-grad)" />
+              <path d="M 18,290 C 23,285 28,285 25,295 Z" fill="url(#antique-gold-grad)" />
+              <path d="M 18,370 C 13,365 8,365 11,375 Z" fill="url(#antique-gold-grad)" />
+              <path d="M 18,450 C 23,445 28,445 25,455 Z" fill="url(#antique-gold-grad)" />
+
+              <!-- Right Border Vine -->
+              <path d="M 382,100 Q 372,140 382,180 T 382,260 T 382,340 T 382,420 T 382,480" fill="none" stroke="url(#antique-gold-grad)" stroke-width="0.8" />
+              <path d="M 382,130 C 377,125 372,125 375,135 Z" fill="url(#antique-gold-grad)" />
+              <path d="M 382,210 C 387,205 392,205 389,215 Z" fill="url(#antique-gold-grad)" />
+              <path d="M 382,290 C 377,285 372,285 375,295 Z" fill="url(#antique-gold-grad)" />
+              <path d="M 382,370 C 387,365 392,365 389,375 Z" fill="url(#antique-gold-grad)" />
+              <path d="M 382,450 C 377,445 372,445 375,455 Z" fill="url(#antique-gold-grad)" />
+
+              <!-- Header crescent moon and stars details -->
+              <path d="M 200,32 A 8,8 0 1,0 200,48 A 6.5,6.5 0 1,1 200,32" fill="url(#antique-gold-grad)" />
+              <polygon points="212,38 214,40 217,40 215,42 216,45 214,43 212,45 213,42 211,40" fill="url(#antique-gold-grad)" />
+              <polygon points="188,38 190,40 193,40 191,42 192,45 190,43 188,45 189,42 187,40" fill="url(#antique-gold-grad)" />
+
+              <!-- Bottom decorative ribbon filigree -->
+              <path d="M 160,518 C 180,512 220,512 240,518 C 220,524 180,524 160,518" fill="url(#antique-gold-grad)" />
+              <circle cx="200" cy="518" r="2.5" fill="url(#antique-gold-grad)" />
+            </svg>
+            
+            <div class="cover-content">
+              <span class="cover-subtitle">Eres el amor de mi vida</span>
+              
+              <!-- Main character's name styled elegantly -->
+              <h1 class="cover-title gothic-title">LUCIEL</h1>
+              
+              <!-- Subtle divider -->
+              <div class="cover-divider">
+                <svg viewBox="0 0 100 20" width="120" height="24">
+                  <path d="M 10,10 C 35,5 35,15 50,10 C 65,5 65,15 90,10" fill="none" stroke="url(#antique-gold-grad)" stroke-width="1.2"/>
+                  <circle cx="50" cy="10" r="2.5" fill="url(#antique-gold-grad)"/>
+                  <circle cx="20" cy="10" r="1.5" fill="url(#antique-gold-grad)"/>
+                  <circle cx="80" cy="10" r="1.5" fill="url(#antique-gold-grad)"/>
+                </svg>
+              </div>
+              
+              <!-- Te amo with embossed gold hearts -->
+              <div class="cover-te-amo">
+                <svg viewBox="0 0 200 40" width="200" height="40" class="te-amo-ornament">
+                  <!-- Heart filigrees left -->
+                  <path d="M 30,20 C 30,12 45,12 45,20 C 45,28 30,34 30,36 C 30,34 15,28 15,20 C 15,12 30,12 30,20 Z" fill="none" stroke="url(#antique-gold-grad)" stroke-width="0.8" />
+                  <path d="M 60,20 C 60,15 70,15 70,20 C 70,25 60,29 60,30 C 60,29 50,25 50,20 C 50,15 60,15 60,20 Z" fill="none" stroke="url(#antique-gold-grad)" stroke-width="0.6" />
+                  <!-- Heart filigrees right -->
+                  <path d="M 170,20 C 170,12 185,12 185,20 C 185,28 170,34 170,36 C 170,34 155,28 155,20 C 155,12 170,12 170,20 Z" fill="none" stroke="url(#antique-gold-grad)" stroke-width="0.8" />
+                  <path d="M 140,20 C 140,15 150,15 150,20 C 150,25 140,29 140,30 C 140,29 130,25 130,20 C 130,15 140,15 140,20 Z" fill="none" stroke="url(#antique-gold-grad)" stroke-width="0.6" />
+                  <!-- Text Te amo -->
+                  <text x="100" y="25" text-anchor="middle" fill="url(#antique-gold-grad)" font-family="var(--font-serif)" font-size="14" font-weight="bold" letter-spacing="2">TE AMO</text>
+                </svg>
+              </div>
+              
+              <p class="cover-footer">Una antología de momentos eternos</p>
+              
+              <button class="open-book-btn" id="btn-open-book">
+                <span>Abrir el libro</span>
+                <svg viewBox="0 0 24 24" width="16" height="16">
+                  <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z" fill="currentColor"/>
+                </svg>
+              </button>
+            </div>
+            
+            <!-- Delicate Rose SVG on cover, made gold and vintage -->
+            <svg class="cover-rose-svg" viewBox="0 0 100 100" width="80" height="80" style="bottom: 35px;">
+              <path d="M50 35 C45 25, 30 25, 30 40 C30 55, 50 70, 50 75 C50 70, 70 55, 70 40 C70 25, 55 25, 50 35 Z" fill="none" stroke="url(#antique-gold-grad)" stroke-width="1.5"/>
+              <path d="M50 42 C48 37, 40 37, 40 45 C40 53, 50 60, 50 63 C50 60, 60 53, 60 45 C60 37, 52 37, 50 42 Z" fill="none" stroke="url(#antique-gold-grad)" stroke-width="1" opacity="0.8"/>
+            </svg>
+          </div>
+        </div>
+        
+        <!-- BACK: Inside Front Cover (Page 1) -->
+        <div class="page page-back page-left paper-texture page-decor-1">
+          <div class="page-overlay"></div>
+          <div class="page-content">
+            <div class="floral-header">
+              <svg viewBox="0 0 100 30" width="80" height="24">
+                <path d="M 10,20 Q 30,10 50,20 Q 70,30 90,20" fill="none" stroke="#d4af37" stroke-width="0.8" opacity="0.6"/>
+                <path d="M 50,20 C 48,15 42,15 42,20 C 42,25 50,28 50,30 C 50,28 58,25 58,20 C 58,15 52,15 50,20 Z" fill="#d4af37" opacity="0.8"/>
+              </svg>
+            </div>
+            
+            <div class="poetic-text-container">
+              <h2 class="page-header">Prólogo</h2>
+              <p class="handwritten-text prose-fade">
+                Este libro está dedicado a ti.<br>
+                A cada risa compartida, a cada silencio tierno,<br>
+                y a los infinitos mañanas que aún nos esperan.<br>
+                Porque el amor no se planea,<br>
+                simplemente florece cuando dos almas<br>
+                se reconocen en el camino.
+              </p>
+            </div>
+            
+            <div class="page-number">1</div>
+          </div>
+        </div>
+        
+      </div>
+      
+      <!-- LEAF 2: Page 2 & Page 3 -->
+      <div class="leaf" id="leaf-2">
+        
+        <!-- FRONT: Page 2 (Right Page) -->
+        <div class="page page-front page-right paper-texture page-decor-2">
+          <div class="page-overlay"></div>
+          <div class="page-content">
+            <div class="floral-header"></div>
+            
+            <div class="poetic-text-container">
+              <span class="ornament-star">✦</span>
+              <blockquote class="love-quote handwritten-text prose-fade">
+                "En el vasto universo de las estrellas, nuestras almas se encontraron. No fue casualidad, sino el destino susurrando que tu corazón era mi único y verdadero hogar."
+              </blockquote>
+              <span class="ornament-star">✦</span>
+            </div>
+            
+            <!-- Starry Constellation Detail SVG -->
+            <svg class="constellation-svg" viewBox="0 0 100 100" width="100" height="100">
+              <circle cx="20" cy="30" r="1.5" fill="#d4af37"/>
+              <circle cx="45" cy="15" r="2.5" fill="#d4af37" class="pulsing-star"/>
+              <circle cx="55" cy="50" r="1.5" fill="#d4af37"/>
+              <circle cx="80" cy="40" r="2" fill="#d4af37"/>
+              <circle cx="70" cy="75" r="1" fill="#d4af37"/>
+              <line x1="20" y1="30" x2="45" y2="15" stroke="rgba(212, 175, 55, 0.3)" stroke-width="0.5"/>
+              <line x1="45" y1="15" x2="55" y2="50" stroke="rgba(212, 175, 55, 0.3)" stroke-width="0.5"/>
+              <line x1="55" y1="50" x2="80" y2="40" stroke="rgba(212, 175, 55, 0.3)" stroke-width="0.5"/>
+              <line x1="55" y1="50" x2="70" y2="75" stroke="rgba(212, 175, 55, 0.3)" stroke-width="0.5"/>
+            </svg>
+            
+            <div class="page-number">2</div>
+          </div>
+        </div>
+        
+        <!-- BACK: Page 3 (Left Page) -->
+        <div class="page page-back page-left paper-texture page-decor-3">
+          <div class="page-overlay"></div>
+          <div class="page-content">
+            <div class="floral-header"></div>
+            
+            <div class="poetic-text-container">
+              <div class="heart-ornament">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#d4af37" stroke-width="1.5">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+              </div>
+              <blockquote class="love-quote handwritten-text prose-fade">
+                "Te elegiría a ti. En cien vidas, en cien mundos, en cualquier versión de la realidad, en cada principio y en cada final. Siempre serías tú."
+              </blockquote>
+            </div>
+            
+            <div class="page-number">3</div>
+          </div>
+        </div>
+        
+      </div>
+      
+      <!-- LEAF 3: Page 4 & Page 5 -->
+      <div class="leaf" id="leaf-3">
+        
+        <!-- FRONT: Page 4 (Right Page) -->
+        <div class="page page-front page-right paper-texture page-decor-4">
+          <div class="page-overlay"></div>
+          <div class="page-content">
+            <div class="floral-header"></div>
+            
+            <div class="poetic-text-container">
+              <!-- Beautiful SVG Illustration: Heart Constellation in Gold -->
+              <svg class="illustration-svg" viewBox="0 0 120 120" width="140" height="140">
+                <defs>
+                  <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="2" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                  </filter>
+                </defs>
+                <!-- Outer Ring -->
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#d4af37" stroke-width="0.5" stroke-dasharray="2 3" opacity="0.6"/>
+                <circle cx="60" cy="60" r="46" fill="none" stroke="#d4af37" stroke-width="0.3" opacity="0.4"/>
+                
+                <!-- Heart Shape Constellation -->
+                <path d="M 60,35 C 55,25 35,25 35,45 C 35,65 60,85 60,93 C 60,85 85,65 85,45 C 85,25 65,25 60,35 Z" 
+                      fill="none" stroke="#d4af37" stroke-width="0.8" stroke-dasharray="1 1" opacity="0.7"/>
+                
+                <!-- Constellation Nodes (Stars) -->
+                <circle cx="60" cy="35" r="2" fill="#d4af37" filter="url(#glow)"/>
+                <circle cx="47" cy="27" r="1.5" fill="#d4af37"/>
+                <circle cx="35" cy="45" r="2" fill="#d4af37"/>
+                <circle cx="45" cy="62" r="1.5" fill="#d4af37"/>
+                <circle cx="60" cy="93" r="2.5" fill="#d4af37" filter="url(#glow)" class="pulsing-star"/>
+                <circle cx="75" cy="62" r="1.5" fill="#d4af37"/>
+                <circle cx="85" cy="45" r="2" fill="#d4af37"/>
+                <circle cx="73" cy="27" r="1.5" fill="#d4af37"/>
+                
+                <!-- Connecting lines -->
+                <line x1="60" y1="35" x2="47" y2="27" stroke="#d4af37" stroke-width="0.6" opacity="0.8"/>
+                <line x1="47" y1="27" x2="35" y2="45" stroke="#d4af37" stroke-width="0.6" opacity="0.8"/>
+                <line x1="35" y1="45" x2="45" y2="62" stroke="#d4af37" stroke-width="0.6" opacity="0.8"/>
+                <line x1="45" y1="62" x2="60" y2="93" stroke="#d4af37" stroke-width="0.6" opacity="0.8"/>
+                <line x1="60" y1="93" x2="75" y2="62" stroke="#d4af37" stroke-width="0.6" opacity="0.8"/>
+                <line x1="75" y1="62" x2="85" y2="45" stroke="#d4af37" stroke-width="0.6" opacity="0.8"/>
+                <line x1="85" y1="45" x2="73" y2="27" stroke="#d4af37" stroke-width="0.6" opacity="0.8"/>
+                <line x1="73" y1="27" x2="60" y2="35" stroke="#d4af37" stroke-width="0.6" opacity="0.8"/>
+                
+                <!-- Tiny background star dots -->
+                <circle cx="25" cy="80" r="0.8" fill="#d4af37" opacity="0.5"/>
+                <circle cx="95" cy="80" r="0.8" fill="#d4af37" opacity="0.5"/>
+                <circle cx="90" cy="20" r="0.8" fill="#d4af37" opacity="0.5"/>
+                <circle cx="30" cy="20" r="0.8" fill="#d4af37" opacity="0.5"/>
+              </svg>
+              <p class="handwritten-text text-subtitle prose-fade" style="margin-top: 10px; font-size: 1.1rem; color: #b89775;">Nuestras constelaciones unidas</p>
+            </div>
+            
+            <div class="page-number">4</div>
+          </div>
+        </div>
+        
+        <!-- BACK: Page 5 (Left Page) -->
+        <div class="page page-back page-left paper-texture page-decor-5">
+          <div class="page-overlay"></div>
+          <div class="page-content">
+            <div class="floral-header"></div>
+            
+            <div class="poetic-text-container">
+              <span class="ornament-crescent">☾</span>
+              <blockquote class="love-quote handwritten-text prose-fade">
+                "Eres mi sol, mi luna y todas mis estrellas. La luz cálida que ilumina mis días grises y el misterio brillante que me acompaña en cada noche."
+              </blockquote>
+              <span class="ornament-star">✦</span>
+            </div>
+            
+            <div class="page-number">5</div>
+          </div>
+        </div>
+        
+      </div>
+      
+      <!-- LEAF 4: Page 6 & Page 7 -->
+      <div class="leaf" id="leaf-4">
+        
+        <!-- FRONT: Page 6 (Right Page) -->
+        <div class="page page-front page-right paper-texture page-decor-6">
+          <div class="page-overlay"></div>
+          <div class="page-content">
+            <div class="floral-header"></div>
+            
+            <div class="poetic-text-container">
+              <span class="ornament-star">✦</span>
+              <blockquote class="love-quote handwritten-text prose-fade">
+                "El amor verdadero es un hilo invisible que conecta nuestros corazones. No importa la distancia ni el tiempo; siempre se tensa para recordarnos a dónde pertenecemos."
+              </blockquote>
+              <span class="ornament-star">✦</span>
+            </div>
+            
+            <div class="page-number">6</div>
+          </div>
+        </div>
+        
+        <!-- BACK: Page 7 (Left Page) -->
+        <div class="page page-back page-left paper-texture page-decor-7">
+          <div class="page-overlay"></div>
+          <div class="page-content">
+            <div class="floral-header"></div>
+            
+            <div class="poetic-text-container">
+              <!-- Golden floral frame with quote -->
+              <div class="inner-gold-border">
+                <blockquote class="love-quote handwritten-text prose-fade" style="font-size: 1.55rem; line-height: 1.7;">
+                  "El amor no se mira con los ojos, sino con el alma; y por eso tu esencia es el paisaje más bello que jamás he tenido la dicha de contemplar."
+                </blockquote>
+              </div>
+            </div>
+            
+            <div class="page-number">7</div>
+          </div>
+        </div>
+        
+      </div>
+      
+      <!-- LEAF 5: Page 8 & Page 9 -->
+      <div class="leaf" id="leaf-5">
+        
+        <!-- FRONT: Page 8 (Right Page) -->
+        <div class="page page-front page-right paper-texture page-decor-8">
+          <div class="page-overlay"></div>
+          <div class="page-content">
+            <div class="floral-header"></div>
+            
+            <div class="poetic-text-container">
+              <!-- Elegant Rose Illustration SVG -->
+              <svg class="illustration-svg" viewBox="0 0 100 120" width="130" height="150">
+                <!-- Stem and Leaves -->
+                <path d="M 50,45 C 50,70 53,85 50,110" fill="none" stroke="#d4af37" stroke-width="0.8"/>
+                <path d="M 51,75 C 56,70 65,72 65,72 C 65,72 58,80 52,82" fill="none" stroke="#d4af37" stroke-width="0.6"/>
+                <path d="M 49,85 C 44,80 35,82 35,82 C 35,82 42,90 48,92" fill="none" stroke="#d4af37" stroke-width="0.6"/>
+                
+                <!-- Rose Buds / Petals Layered -->
+                <!-- Outer petals -->
+                <path d="M 50,45 C 38,40 38,25 50,25 C 62,25 62,40 50,45 Z" fill="none" stroke="#d4af37" stroke-width="0.9"/>
+                <path d="M 50,45 C 42,32 30,35 44,22 C 50,28 50,30 50,45 Z" fill="none" stroke="#d4af37" stroke-width="0.7"/>
+                <path d="M 50,45 C 58,32 70,35 56,22 C 50,28 50,30 50,45 Z" fill="none" stroke="#d4af37" stroke-width="0.7"/>
+                <!-- Inner details -->
+                <path d="M 50,45 C 47,38 43,38 45,43 C 48,46 50,45 50,45 Z" fill="none" stroke="#d4af37" stroke-width="0.5"/>
+                <path d="M 50,45 C 53,38 57,38 55,43 C 52,46 50,45 50,45 Z" fill="none" stroke="#d4af37" stroke-width="0.5"/>
+                <!-- Little sparkles around rose -->
+                <path d="M 28,30 L 30,32 M 30,30 L 28,32" stroke="#d4af37" stroke-width="0.5"/>
+                <path d="M 72,30 L 74,32 M 74,30 L 72,32" stroke="#d4af37" stroke-width="0.5"/>
+                <path d="M 50,15 L 50,17 M 49,16 L 51,16" stroke="#d4af37" stroke-width="0.5"/>
+              </svg>
+              <p class="handwritten-text text-subtitle prose-fade" style="margin-top: 10px; font-size: 1.1rem; color: #b89775;">Como una rosa que florece eterna</p>
+            </div>
+            
+            <div class="page-number">8</div>
+          </div>
+        </div>
+        
+        <!-- BACK: Page 9 (Left Page) -->
+        <div class="page page-back page-left paper-texture page-decor-9">
+          <div class="page-overlay"></div>
+          <div class="page-content">
+            <div class="floral-header"></div>
+            
+            <div class="poetic-text-container">
+              <span class="ornament-star">✦</span>
+              <blockquote class="love-quote handwritten-text prose-fade">
+                "Apareciste como un destello suave en mi noche más oscura, y desde entonces toda mi existencia brilla con el reflejo de tu luz y tu ternura."
+              </blockquote>
+              <span class="ornament-star">✦</span>
+            </div>
+            
+            <div class="page-number">9</div>
+          </div>
+        </div>
+        
+      </div>
+      
+      <!-- LEAF 6: Page 10 & Back Cover -->
+      <div class="leaf" id="leaf-6">
+        
+        <!-- FRONT: Page 10 – Mensaje 1 (Right Page) -->
+        <div class="page page-front page-right paper-texture page-decor-10">
+          <div class="page-overlay"></div>
+          <div class="page-content">
+            <div class="floral-header">
+              <svg viewBox="0 0 100 30" width="80" height="24">
+                <path d="M 10,20 Q 30,10 50,20 Q 70,30 90,20" fill="none" stroke="#d4af37" stroke-width="0.8" opacity="0.6"/>
+                <path d="M 50,20 C 48,15 42,15 42,20 C 42,25 50,28 50,30 C 50,28 58,25 58,20 C 58,15 52,15 50,20 Z" fill="#d4af37" opacity="0.8"/>
+              </svg>
+            </div>
+            
+            <div class="poetic-text-container">
+              <span class="ornament-star">✦</span>
+              <blockquote class="love-quote handwritten-text prose-fade">
+                "Eres la raíz de mi calma,<br>
+                la chispa que enciende mi día,<br>
+                sin ti todo se vuelve sombra,<br>
+                mi mundo gira en tu nombre."
+              </blockquote>
+              <p class="handwritten-text prose-fade" style="font-size: 1.35rem; line-height: 1.6; margin-top: 12px;">
+                Luciel, mi amada, tú eres mi razón de ser,<br>
+                y en tu luz encuentro mi verdad.
+              </p>
+              <span class="ornament-star">✦</span>
+            </div>
+            
+            <div class="page-number">10</div>
+          </div>
+        </div>
+        
+        <!-- BACK: Page 11 – Mensaje 2 (Left Page) -->
+        <div class="page page-back page-left paper-texture page-decor-11">
+          <div class="page-overlay"></div>
+          <div class="page-content">
+            <div class="floral-header"></div>
+            <div class="poetic-text-container">
+              <span class="ornament-crescent">☾</span>
+              <blockquote class="love-quote handwritten-text prose-fade">
+                "Ahora te extraño con furia,<br>
+                cada minuto se vuelve vacío,<br>
+                mi piel reclama tu presencia,<br>
+                mi corazón late desbordado,<br>
+                y tu ausencia me consume."
+              </blockquote>
+              <p class="handwritten-text prose-fade" style="font-size: 1.35rem; line-height: 1.6; margin-top: 12px;">
+                Luciel, amor mío,<br>
+                ante mis ojos eres mi cielo perdido.
+              </p>
+              <span class="ornament-star">✦</span>
+            </div>
+            <div class="page-number">11</div>
+          </div>
+        </div>
+        
+      </div>
+      
+      <!-- LEAF 7: Page 12 & Page 13 -->
+      <div class="leaf" id="leaf-7">
+        <!-- FRONT: Page 12 – Mensaje 3 (Right Page) -->
+        <div class="page page-front page-right paper-texture page-decor-12">
+          <div class="page-overlay"></div>
+          <div class="page-content">
+            <div class="floral-header"></div>
+            <div class="poetic-text-container">
+              <span class="ornament-star">✦</span>
+              <blockquote class="love-quote handwritten-text prose-fade">
+                "Quiero contigo un mañana eterno,<br>
+                caminar juntos hacia cada amanecer,<br>
+                construir un hogar de sueños compartidos,<br>
+                llenar de risas los días que vendrán,<br>
+                y que el futuro lleve siempre tu nombre, Luciel,"
+              </blockquote>
+              <p class="handwritten-text prose-fade" style="font-size: 1.35rem; line-height: 1.6; margin-top: 12px;">
+                porque solo en tu nombre vive mi destino.
+              </p>
+              <span class="ornament-star">✦</span>
+            </div>
+            <div class="page-number">12</div>
+          </div>
+        </div>
+        <!-- BACK: Page 13 – Mensaje 4 (Left Page) -->
+        <div class="page page-back page-left paper-texture page-decor-13">
+          <div class="page-overlay"></div>
+          <div class="page-content">
+            <div class="floral-header"></div>
+            <div class="poetic-text-container">
+              <div class="heart-ornament">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#d4af37" stroke-width="1.5">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+              </div>
+              <blockquote class="love-quote handwritten-text prose-fade" style="font-size: 1.4rem; line-height: 1.65;">
+                "Tu nombre arde en mi pecho,<br>
+                eres mi eternidad,<br>
+                como un tatuaje invisible que nunca se borra,<br>
+                cada latido lo pronuncia,<br>
+                cada suspiro lo canta,<br>
+                y mi vida entera se rinde ante tu melodía."
+              </blockquote>
+              <p class="handwritten-text prose-fade" style="font-size: 1.3rem; line-height: 1.6; margin-top: 12px;">
+                En mi corazón está escrito tu nombre,<br>
+                mi amor, mi Luciel, mi amor infinito,<br>
+                como un secreto eterno y sagrado,<br>
+                y aunque el mundo cambie mil veces,<br>
+                tu nombre será mi verdad,<br>
+                mi destino,<br>
+                mi pasión.
+              </p>
+            </div>
+            <div class="page-number">13</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- LEAF 8: Page 14 (Epílogo) & Back Cover -->
+      <div class="leaf" id="leaf-8">
+        <!-- FRONT: Page 14 – Epílogo (Right Page) -->
+        <div class="page page-front page-right paper-texture page-decor-14">
+          <div class="page-overlay"></div>
+          <div class="page-content">
+            <div class="floral-header">
+              <svg viewBox="0 0 100 30" width="80" height="24">
+                <path d="M 10,20 Q 30,10 50,20 Q 70,30 90,20" fill="none" stroke="#d4af37" stroke-width="0.8" opacity="0.6"/>
+                <path d="M 50,20 C 48,15 42,15 42,20 C 42,25 50,28 50,30 C 50,28 58,25 58,20 C 58,15 52,15 50,20 Z" fill="#d4af37" opacity="0.8"/>
+              </svg>
+            </div>
+            
+            <div class="poetic-text-container">
+              <h2 class="page-header" style="font-family: 'Cinzel', serif; font-size: 1.4rem; letter-spacing: 2px;">Epílogo</h2>
+              <p class="handwritten-text prose-fade" style="font-size: 1.45rem; line-height: 1.65;">
+                Y así, con cada amanecer, <br>
+                continuamos escribiendo los capítulos<br>
+                de esta hermosa historia de amor.<br>
+                Un libro sin final,<br>
+                donde cada palabra eres tú<br>
+                y cada suspiro es nuestro.
+              </p>
+              
+              <div class="signature">
+                <p class="handwritten-text" style="font-size: 1.7rem; color: #b89775; margin-top: 15px;">Por siempre, Juntos.</p>
+              </div>
+            </div>
+            
+            <div class="page-number">14</div>
+          </div>
+        </div>
+
+        <!-- BACK: Back Cover -->
+        <div class="page page-back cover-back">
+          <div class="cover-border">
+            <!-- Decorative Gold Frame SVG for Back Cover -->
+            <svg class="gold-frame" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <path d="M 5,5 L 95,5 L 95,95 L 5,95 Z" fill="none" stroke="url(#gold-grad-back)" stroke-width="0.8"/>
+              <path d="M 8,8 L 92,8 L 92,92 L 8,92 Z" fill="none" stroke="url(#gold-grad-back)" stroke-width="0.3" stroke-dasharray="1 1"/>
+              <!-- Corners -->
+              <path d="M 3,12 L 12,3 M 3,3 L 3,15 M 3,3 L 15,3" fill="none" stroke="url(#gold-grad-back)" stroke-width="0.8"/>
+              <path d="M 97,12 L 88,3 M 97,3 L 97,15 M 97,3 L 85,3" fill="none" stroke="url(#gold-grad-back)" stroke-width="0.8"/>
+              <path d="M 3,88 L 12,97 M 3,97 L 3,85 M 3,97 L 15,97" fill="none" stroke="url(#gold-grad-back)" stroke-width="0.8"/>
+              <path d="M 97,88 L 88,97 M 97,97 L 97,85 M 97,97 L 85,97" fill="none" stroke="url(#gold-grad-back)" stroke-width="0.8"/>
+              
+              <defs>
+                <linearGradient id="gold-grad-back" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#b89775" />
+                  <stop offset="30%" stop-color="#e5c158" />
+                  <stop offset="50%" stop-color="#fff5d1" />
+                  <stop offset="70%" stop-color="#d4af37" />
+                  <stop offset="100%" stop-color="#9a7b56" />
+                </linearGradient>
+              </defs>
+            </svg>
+            
+            <div class="cover-content">
+              <!-- Golden Wax Seal SVG representation in the center -->
+              <div class="wax-seal-wrapper">
+                <svg class="wax-seal" viewBox="0 0 100 100" width="90" height="90">
+                  <!-- Wax blobs (rough circles) -->
+                  <path d="M 50,12 C 62,10 75,13 83,23 C 90,32 92,45 88,57 C 85,69 77,80 66,85 C 55,90 41,89 31,82 C 20,75 12,62 12,49 C 12,36 19,23 30,17 C 36,14 43,13 50,12 Z" 
+                        fill="url(#gold-grad-back)" filter="drop-shadow(0px 3px 5px rgba(0,0,0,0.4))"/>
+                  <circle cx="50" cy="50" r="30" fill="url(#gold-grad-back)" stroke="rgba(255,255,255,0.2)" stroke-width="1" />
+                  <!-- Innermost seal pattern: Double Hearts -->
+                  <path d="M 50,42 C 48,38 41,38 41,44 C 41,51 50,57 50,60 C 50,57 59,51 59,44 C 59,38 52,38 50,42 Z" 
+                        fill="none" stroke="rgba(0,0,0,0.15)" stroke-width="1.5"/>
+                  <path d="M 50,42 C 48,38 41,38 41,44 C 41,51 50,57 50,60 C 50,57 59,51 59,44 C 59,38 52,38 50,42 Z" 
+                        fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" transform="translate(0.5, 0.5)"/>
+                  <circle cx="50" cy="50" r="32" fill="none" stroke="rgba(0,0,0,0.2)" stroke-width="1" stroke-dasharray="1 2"/>
+                </svg>
+              </div>
+              
+              <button class="close-book-btn" id="btn-close-book">
+                <svg viewBox="0 0 24 24" width="16" height="16" style="transform: rotate(180deg);">
+                  <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z" fill="currentColor"/>
+                </svg>
+                <span>Cerrar libro</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+      
+    </div> <!-- /#book -->
+    
+    <!-- Controls Layer (Floating Arrow Buttons and navigation aids) -->
+    <div id="controls" class="navigation-controls">
+      <button class="nav-arrow prev-btn" id="btn-prev" aria-label="Página anterior">
+        <svg viewBox="0 0 24 24" width="24" height="24">
+          <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" fill="currentColor"/>
+        </svg>
+      </button>
+      
+      <div class="progress-bar-container">
+        <div class="progress-bar" id="page-progress"></div>
+      </div>
+      
+      <button class="nav-arrow next-btn" id="btn-next" aria-label="Página siguiente">
+        <svg viewBox="0 0 24 24" width="24" height="24">
+          <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z" fill="currentColor"/>
+        </svg>
+      </button>
+    </div>
+    
+    <!-- Tip overlay at the bottom -->
+    <div class="interaction-tip">
+      <span class="tip-text">Haz clic en los bordes de la página, usa los controles o las flechas del teclado</span>
+    </div>
+
+  </div> <!-- /.viewport-wrapper -->
+
+  <!-- JS Script -->
+  <script src="script.js"></script>
+</body>
+</html>

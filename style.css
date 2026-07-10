@@ -1,0 +1,960 @@
+/* ==========================================================================
+   Estilos del Libro Romántico Interactivo
+   ========================================================================== */
+
+/* Variables de Color y Diseño */
+:root {
+  --color-bg-start: #140b0e;
+  --color-bg-end: #27141b;
+  --color-paper-light: #fefcf9;
+  --color-paper-dark: #fcf8f0;
+  --color-paper-shadow: #eadecd;
+  --color-gold-light: #fff5d1;
+  --color-gold-mid: #d4af37;
+  --color-gold-dark: #b89775;
+  --color-rose-cover: #3d242a;
+  --color-rose-cover-light: #523139;
+  --font-serif: 'Playfair Display', serif;
+  --font-script: 'Great Vibes', cursive;
+  --font-script-alt: 'Sacramento', cursive;
+  --font-cinzel: 'Cinzel', serif;
+  --font-sans: 'Montserrat', sans-serif;
+  --book-width: 400px;
+  --book-height: 550px;
+}
+
+/* Reset Global */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at center, var(--color-bg-end) 0%, var(--color-bg-start) 100%);
+  font-family: var(--font-sans);
+  color: #333;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  perspective: 1800px; /* Perspectiva 3D para la escena */
+}
+
+/* Cinematic Curtain Overlay */
+#intro-curtain {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 9999;
+  pointer-events: none;
+  animation: fade-out-curtain 6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes fade-out-curtain {
+  0%, 35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Lienzo de Partículas */
+#particles-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10000; /* Placed above the curtain for the dark emergence effect */
+  pointer-events: none;
+  opacity: 0;
+  animation: fade-in-canvas 4s ease-out forwards 1.2s;
+}
+
+@keyframes fade-in-canvas {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Iluminación Ambiental / Viñeta */
+.ambient-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, transparent 20%, rgba(10, 5, 7, 0.9) 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Botón de Sonido */
+.audio-btn {
+  position: absolute;
+  top: 25px;
+  right: 25px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px fill var(--color-gold-mid);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  color: var(--color-gold-mid);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  z-index: 100;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  animation: fade-in-ui 1.5s ease-out forwards 6.2s;
+}
+
+.audio-btn:hover {
+  background: rgba(212, 175, 55, 0.15);
+  border-color: var(--color-gold-mid);
+  transform: translateY(-2px);
+}
+
+.audio-btn.muted .sound-icon-on {
+  display: none;
+}
+
+.audio-btn:not(.muted) .sound-icon-off {
+  display: none;
+}
+
+/* Contenedor de la Vista (Escalado Responsivo) */
+.viewport-wrapper {
+  position: relative;
+  width: 860px; /* Ancho del libro abierto + margen */
+  height: 600px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+  transform-origin: center center;
+  transition: transform 0.1s ease-out;
+}
+
+/* ==========================================================================
+   Contenedor Principal del Libro (Estructura 3D)
+   ========================================================================== */
+.book-container {
+  position: relative;
+  width: calc(var(--book-width) * 2);
+  height: var(--book-height);
+  transform-style: preserve-3d;
+  transition: transform 1.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+  /* Posición inicial cerrada: El lomo se desplaza a la izquierda para centrar la portada */
+  transform: rotateX(15deg) rotateY(0deg) translateX(-25%);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
+  border-radius: 6px;
+  /* Cinematic emergence */
+  opacity: 0;
+  filter: blur(12px) brightness(0) contrast(0.5);
+  animation: emerge-book 5.5s cubic-bezier(0.25, 0.8, 0.25, 1) forwards 1.8s;
+}
+
+@keyframes emerge-book {
+  0% {
+    opacity: 0;
+    filter: blur(12px) brightness(0) contrast(0.5);
+    transform: scale(0.92) rotateX(15deg) rotateY(0deg) translateX(-25%);
+  }
+  50% {
+    opacity: 0.35;
+    filter: blur(6px) brightness(0.2) contrast(0.8);
+    transform: scale(0.96) rotateX(15deg) rotateY(0deg) translateX(-25%);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0) brightness(1) contrast(1);
+    transform: scale(1) rotateX(15deg) rotateY(0deg) translateX(-25%);
+  }
+}
+
+/* Estado del libro cuando está abierto */
+.book-container.open {
+  transform: rotateX(15deg) rotateY(0deg) translateX(0);
+}
+
+/* Efecto de lomo / grosor del libro físico */
+.book-container::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: calc(var(--book-width) - 8px);
+  width: 16px;
+  background: linear-gradient(to right, #1d1114 0%, #2f1a20 50%, #1d1114 100%);
+  box-shadow: 0 0 10px rgba(0,0,0,0.5);
+  border-radius: 4px;
+  z-index: 5;
+  transform: translateZ(-2px);
+  transform-style: preserve-3d;
+}
+
+/* ==========================================================================
+   Estructura de las Hojas (Leaves) y Páginas
+   ========================================================================== */
+.leaf {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--book-width);
+  height: var(--book-height);
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  transition: transform 1.2s cubic-bezier(0.35, 0.9, 0.25, 1);
+  z-index: 1;
+}
+
+/* Clase aplicada mediante JS para voltear la hoja a la izquierda (-180deg) */
+.leaf.flipped {
+  transform: rotateY(-180deg);
+}
+
+/* Definición de la página individual */
+.page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+  overflow: hidden;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.05);
+}
+
+/* Lado anterior (visible en el bloque derecho por defecto) */
+.page-front {
+  z-index: 2;
+  transform: rotateY(0deg);
+  border-radius: 0 8px 8px 0;
+}
+
+/* Lado posterior (visible en el bloque izquierdo tras voltearse) */
+.page-back {
+  z-index: 1;
+  transform: rotateY(180deg);
+  border-radius: 8px 0 0 8px;
+}
+
+/* Páginas del lado Izquierdo (Abiertas) */
+.page-left {
+  /* Gradiente para simular la luz y el pliegue del lomo (sombra en el lado derecho) */
+  background: linear-gradient(to left, 
+    var(--color-paper-light) 0%, 
+    var(--color-paper-dark) 92%, 
+    var(--color-paper-shadow) 100%
+  ) !important;
+  border-right: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* Páginas del lado Derecho (Abiertas) */
+.page-right {
+  /* Gradiente para simular la luz y el pliegue del lomo (sombra en el lado izquierdo) */
+  background: linear-gradient(to right, 
+    var(--color-paper-light) 0%, 
+    var(--color-paper-dark) 92%, 
+    var(--color-paper-shadow) 100%
+  ) !important;
+  border-left: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* Sombreado dinámico en las páginas durante el giro */
+.page-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0);
+  transition: background 0.6s ease;
+}
+
+/* Simulación de textura de papel físico */
+.paper-texture::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.04;
+  background-image: 
+    radial-gradient(rgba(0, 0, 0, 0.15) 1px, transparent 0),
+    radial-gradient(rgba(0, 0, 0, 0.1) 1px, transparent 0);
+  background-size: 8px 8px;
+  background-position: 0 0, 4px 4px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ==========================================================================
+   Diseño de Portadas (Cover)
+   ========================================================================== */
+.cover-back {
+  background: radial-gradient(circle at center, var(--color-rose-cover-light) 0%, var(--color-rose-cover) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8);
+  z-index: 10;
+}
+
+.cover-front {
+  background: 
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.04) 0%, transparent 50%),
+    radial-gradient(circle at center, #2e1218 0%, #0c0406 100%); /* Deep burgundy leather background */
+  border: 1px solid rgba(0, 0, 0, 0.4);
+  box-shadow: inset 0 0 45px rgba(0, 0, 0, 0.95);
+  z-index: 10;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Leather Texture simulation for Front Cover */
+.cover-front::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.12;
+  background-image: 
+    radial-gradient(rgba(0,0,0,0.5) 1px, transparent 1px),
+    radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+  background-size: 4px 4px;
+  background-position: 0 0, 2px 2px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Warm, cinematic specular lighting across the front cover */
+.cover-front::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 245, 220, 0.08) 0%, transparent 40%, rgba(0, 0, 0, 0.45) 100%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.cover-border {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 30px;
+}
+
+/* Marco dorado decorativo SVG */
+.gold-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.cover-front .gold-frame path,
+.cover-front .gold-frame circle,
+.cover-front .gold-frame rect,
+.cover-front .gold-frame polygon {
+  filter: drop-shadow(0px 1.5px 1.5px rgba(0, 0, 0, 0.9));
+}
+
+/* Gothic Title for Front Cover (LUCIEL) */
+.gothic-title {
+  font-family: 'Almendra', 'Cinzel Decorative', serif !important;
+  font-size: 2.1rem !important; /* Slightly larger than the phrase */
+  font-weight: 700 !important;
+  letter-spacing: 5px !important;
+  text-transform: uppercase;
+  background: linear-gradient(to bottom, #ffe8a3 0%, #d4af37 40%, #a27e46 70%, #5a4521 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  margin-bottom: 20px !important;
+  padding: 0 10px;
+  filter: drop-shadow(0px 3px 5px rgba(0, 0, 0, 0.95)) drop-shadow(0px 0px 1.5px rgba(212, 175, 55, 0.45)) !important;
+  transition: all 0.3s ease;
+}
+
+.cover-front .cover-subtitle {
+  font-family: var(--font-serif) !important;
+  font-style: italic !important;
+  color: #e5c158 !important; /* Elegant gold tint */
+  font-size: 1.35rem !important; /* Clear, beautiful size */
+  letter-spacing: 1.5px !important; /* Normal legible spacing for a sentence */
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7) !important;
+  margin-bottom: 10px !important;
+  text-transform: none !important; /* Keep casing natural for "Eres el amor de mi vida" */
+}
+
+.cover-front .cover-footer {
+  color: rgba(184, 151, 117, 0.75) !important;
+  font-size: 0.82rem !important;
+  text-shadow: 0 1.5px 2px rgba(0, 0, 0, 0.7) !important;
+  margin-bottom: 30px !important;
+}
+
+/* Contenido de Portada */
+.cover-content {
+  position: relative;
+  z-index: 5;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+}
+
+.cover-subtitle {
+  font-family: var(--font-cinzel);
+  font-size: 0.95rem;
+  letter-spacing: 5px;
+  color: var(--color-gold-mid);
+  margin-bottom: 20px;
+  text-transform: uppercase;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.cover-title {
+  font-family: var(--font-cinzel);
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #fff;
+  background: linear-gradient(to bottom, #fff5d1 0%, #e5c158 50%, #d4af37 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 15px;
+  letter-spacing: 2px;
+  filter: drop-shadow(0px 3px 3px rgba(0, 0, 0, 0.5));
+}
+
+.cover-divider {
+  margin: 15px 0 25px 0;
+  opacity: 0.9;
+}
+
+.cover-footer {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.75);
+  margin-bottom: 40px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* Botón elegante de abrir libro */
+.open-book-btn,
+.close-book-btn {
+  background: transparent;
+  border: 1px solid var(--color-gold-mid);
+  padding: 12px 28px;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: var(--color-gold-light);
+  border-radius: 30px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.open-book-btn {
+  opacity: 0;
+  animation: fade-in-ui 1.2s ease-out forwards 5.8s;
+}
+
+.open-book-btn:hover,
+.close-book-btn:hover {
+  background: var(--color-gold-mid);
+  color: var(--color-rose-cover);
+  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+  transform: translateY(-2px);
+}
+
+.cover-rose-svg {
+  position: absolute;
+  bottom: 40px;
+  opacity: 0.8;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
+}
+
+/* Contraportada Exterior */
+.cover-back .cover-content {
+  justify-content: center;
+  gap: 40px;
+}
+
+.wax-seal-wrapper {
+  margin-bottom: 20px;
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* ==========================================================================
+   Contenido del Interior de las Páginas
+   ========================================================================== */
+
+/* Marcos decorativos interiores */
+.floral-header {
+  position: absolute;
+  top: 25px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.inner-gold-border {
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 4px;
+  padding: 30px;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.inner-gold-border::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  right: 4px;
+  border: 1px dashed rgba(212, 175, 55, 0.15);
+  pointer-events: none;
+}
+
+/* Bloque contenedor del texto */
+.poetic-text-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  max-width: 320px;
+  z-index: 3;
+}
+
+/* Encabezados de páginas (Prólogo/Epílogo) */
+.page-header {
+  font-family: var(--font-cinzel);
+  color: var(--color-gold-dark);
+  font-size: 1.3rem;
+  margin-bottom: 25px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(184, 151, 117, 0.3);
+  padding-bottom: 8px;
+  width: 100%;
+  max-width: 180px;
+}
+
+/* Estilos de las citas y textos manuscritas */
+.love-quote {
+  font-size: 1.65rem;
+  line-height: 1.65;
+  color: #3b282c;
+  margin: 15px 0;
+  font-weight: normal;
+  text-rendering: optimizeLegibility;
+}
+
+.handwritten-text {
+  font-family: var(--font-script);
+  text-shadow: 0 0 1px rgba(0, 0, 0, 0.05);
+}
+
+.page-back .love-quote,
+.page-back .handwritten-text {
+  color: #3f2f32; /* Tonalidad sutilmente diferente para variedad visual */
+}
+
+/* Adornos sutiles alrededor de textos */
+.ornament-star {
+  color: var(--color-gold-mid);
+  font-size: 1.1rem;
+  opacity: 0.7;
+  margin: 5px 0;
+  display: inline-block;
+}
+
+.ornament-crescent {
+  color: var(--color-gold-mid);
+  font-size: 1.5rem;
+  opacity: 0.8;
+  margin-bottom: 10px;
+}
+
+.heart-ornament {
+  margin-bottom: 15px;
+  opacity: 0.8;
+  animation: heartbeat 2s infinite ease-in-out;
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+
+/* Número de Página */
+.page-number {
+  position: absolute;
+  bottom: 20px;
+  font-family: var(--font-serif);
+  font-size: 0.75rem;
+  color: var(--color-gold-dark);
+  opacity: 0.75;
+  letter-spacing: 1px;
+}
+
+.page-left .page-number {
+  left: 25px;
+}
+
+.page-right .page-number {
+  right: 25px;
+}
+
+/* Ilustraciones vectoriales integradas */
+.constellation-svg,
+.illustration-svg {
+  margin-top: 15px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.05));
+  opacity: 0.95;
+}
+
+.pulsing-star {
+  animation: pulse 2.5s infinite alternate;
+}
+
+@keyframes pulse {
+  0% { r: 1.5; opacity: 0.4; }
+  100% { r: 3; opacity: 1; filter: drop-shadow(0 0 2px var(--color-gold-mid)); }
+}
+
+/* ==========================================================================
+   Transición Suave de Textos al Voltear Página
+   ========================================================================== */
+.prose-fade {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 1s cubic-bezier(0.2, 0.8, 0.2, 1), transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: 0.4s; /* Espera a que la página se acomode */
+}
+
+/* Activa la animación del texto una vez que la página está abierta y visible */
+.leaf.active .page-front .prose-fade,
+.leaf.flipped-active .page-back .prose-fade {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   Controles y Navegación Flotante (UI)
+   ========================================================================== */
+.navigation-controls {
+  margin-top: 40px;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  z-index: 100;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+.navigation-controls.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.nav-arrow {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  color: var(--color-gold-mid);
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.nav-arrow:hover {
+  background: rgba(212, 175, 55, 0.2);
+  border-color: var(--color-gold-mid);
+  transform: scale(1.08);
+}
+
+.nav-arrow:active {
+  transform: scale(0.95);
+}
+
+/* Barra de progreso de lectura */
+.progress-bar-container {
+  width: 140px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(to right, var(--color-gold-dark), var(--color-gold-mid));
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+
+/* Consejos / Tips de interacción al fondo */
+.interaction-tip {
+  position: absolute;
+  bottom: -35px;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 1px;
+  opacity: 0;
+  transition: opacity 1s ease;
+  pointer-events: none;
+  text-align: center;
+  width: 100%;
+}
+
+.interaction-tip.visible {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Ajustes y Parches Visuales
+   ========================================================================== */
+
+/* Sombras en las portadas cuando el libro está en proceso de giro */
+.leaf {
+  box-shadow: 0 5px 15px rgba(0,0,0,0);
+}
+
+/* Evitar clics de eventos táctiles erróneos al voltear */
+.leaf.flipping {
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Márgenes y Decoración de Páginas Interiores (Artístico Clásico)
+   ========================================================================== */
+
+/* Marcos generales de papel de libro de colección */
+.page-content::before {
+  content: '';
+  position: absolute;
+  inset: 15px;
+  border: 1px solid rgba(184, 151, 117, 0.22);
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.page-content::after {
+  content: '';
+  position: absolute;
+  inset: 20px;
+  border: 1px dashed rgba(184, 151, 117, 0.1);
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Estilos para el texto y filigranas de "Te amo" en la portada */
+.cover-te-amo {
+  margin: 5px 0 15px 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.te-amo-ornament {
+  filter: drop-shadow(0px 2px 2px rgba(0, 0, 0, 0.4));
+}
+
+/* Estructura común para los fondos ilustrados (carboncillo monocromático de alta presencia artesanal) */
+.page-decor-1::before,
+.page-decor-2::before,
+.page-decor-3::before,
+.page-decor-4::before,
+.page-decor-5::before,
+.page-decor-6::before,
+.page-decor-7::before,
+.page-decor-8::before,
+.page-decor-9::before,
+.page-decor-10::before,
+.page-decor-11::before,
+.page-decor-12::before,
+.page-decor-13::before,
+.page-decor-14::before {
+  content: '';
+  position: absolute;
+  inset: 3%;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.07;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   Decoración 1 – Prólogo: Rosa central abierta con pétalos sombreados,
+   ramas con corteza texturizada (hatching), hojas con nervaduras,
+   capullos brotando de las 4 esquinas hacia un corazón negativo.
+   ══════════════════════════════════════════════════════════════════════════════ */
+.page-decor-1::before {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 550' fill='none' stroke='%23080808' stroke-width='0.7'><g><path d='M12,12 C30,22 48,60 68,95 C88,130 100,148 115,155 C130,162 148,158 168,165 C178,168 185,172 190,178' stroke-width='1.6'/><path d='M30,30 L28,26 M42,55 L39,51 M55,78 L52,74 M68,98 L65,94 M82,118 L79,114 M98,140 L95,136' stroke-width='0.5'/><path d='M70,92 C78,85 86,88 84,97 C82,106 72,103 70,92 Z' stroke-width='1.1'/><path d='M72,94 L80,90 M74,97 L82,93 M73,100 L81,96' stroke-width='0.35'/><path d='M115,155 C122,148 130,150 128,160 Z' stroke-width='1.1'/><path d='M117,156 L125,152 M119,158 L127,154' stroke-width='0.35'/><path d='M50,45 C58,38 55,30 48,35 C42,40 45,48 50,45' stroke-width='0.8'/><path d='M48,38 L52,42 M46,41 L50,44' stroke-width='0.3'/></g><g><path d='M388,12 C370,22 352,60 332,95 C312,130 300,148 285,155 C270,162 252,158 232,165 C222,168 215,172 210,178' stroke-width='1.6'/><path d='M370,30 L372,26 M358,55 L361,51 M345,78 L348,74 M332,98 L335,94 M318,118 L321,114 M302,140 L305,136' stroke-width='0.5'/><path d='M330,92 C322,85 314,88 316,97 C318,106 328,103 330,92 Z' stroke-width='1.1'/><path d='M328,94 L320,90 M326,97 L318,93' stroke-width='0.35'/><path d='M285,155 C278,148 270,150 272,160 Z' stroke-width='1.1'/><path d='M350,45 C342,38 345,30 352,35 C358,40 355,48 350,45' stroke-width='0.8'/></g><g><path d='M12,538 C30,528 48,490 68,455 C88,420 108,400 130,390 C150,382 168,395 185,408' stroke-width='1.6'/><path d='M30,520 L28,524 M55,472 L52,476 M82,432 L79,436' stroke-width='0.5'/><path d='M110,400 C118,393 126,396 124,405 Z' stroke-width='1.1'/><path d='M112,401 L120,397 M114,403 L122,399' stroke-width='0.35'/></g><g><path d='M388,538 C370,528 352,490 332,455 C312,420 292,400 270,390 C250,382 232,395 215,408' stroke-width='1.6'/><path d='M370,520 L372,524 M345,472 L348,476 M318,432 L321,436' stroke-width='0.5'/><path d='M290,400 C282,393 274,396 276,405 Z' stroke-width='1.1'/></g></svg>");
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   Decoración 2 – Verso 1: Luna creciente con cráteres sombreados,
+   constelaciones de puntos finos, ramas estelares con hojas nervadas.
+   ══════════════════════════════════════════════════════════════════════════════ */
+.page-decor-2::before {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 550' fill='none' stroke='%23080808' stroke-width='0.7'><g><path d='M12,12 C40,30 62,85 95,128 C110,148 130,152 155,158 C170,162 180,168 188,175' stroke-width='1.6'/><path d='M28,28 L25,24 M50,60 L47,56 M72,92 L69,88 M95,130 L92,126 M120,148 L117,144' stroke-width='0.5'/><path d='M188,175 A10,10 0 1 0 188,195 A8,8 0 1 1 188,175' stroke-width='1.3'/><circle cx='185' cy='182' r='1.5' fill='%23080808' stroke='none'/><circle cx='191' cy='190' r='1' fill='%23080808' stroke='none'/><path d='M60,70 C66,64 62,56 56,60 C50,65 54,72 60,70' stroke-width='0.8'/><path d='M57,63 L62,67 M56,66 L61,69' stroke-width='0.3'/></g><g><path d='M388,12 C360,30 338,85 305,128 C290,148 270,152 245,158 C230,162 220,168 212,175' stroke-width='1.6'/><path d='M372,28 L375,24 M350,60 L353,56 M328,92 L331,88' stroke-width='0.5'/><polygon points='248,148 250,151 253,151 251,153 252,156 250,154 248,156 249,153 247,151' fill='%23080808'/><polygon points='268,135 269,137 271,137 270,139 270,141 269,140 268,141 268,139 267,137' fill='%23080808'/></g><g><path d='M12,538 C40,518 62,468 95,430 C118,405 145,398 170,410 C185,418 192,428 196,435' stroke-width='1.6'/><path d='M28,522 L25,526 M50,488 L47,492 M72,458 L69,462' stroke-width='0.5'/></g><g><path d='M388,538 C360,518 338,468 305,430 C282,405 255,398 230,410 C215,418 208,428 204,435' stroke-width='1.6'/><path d='M372,522 L375,526 M350,488 L353,492' stroke-width='0.5'/></g></svg>");
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   Decoración 3 – Verso 2: Mariposas con nervaduras alares detalladas,
+   enredaderas con zarcillos y cross-hatching en las sombras.
+   ══════════════════════════════════════════════════════════════════════════════ */
+.page-decor-3::before {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 550' fill='none' stroke='%23080808' stroke-width='0.7'><g><path d='M12,12 C35,28 55,80 80,120 C95,142 108,152 120,158' stroke-width='1.6'/><path d='M25,22 L22,18 M45,55 L42,51 M65,88 L62,84 M85,125 L82,121' stroke-width='0.5'/><g transform='translate(120,158) scale(1.1)' stroke-width='1.2'><path d='M0,0 C-12,-18 -30,-22 -36,-10 C-40,2 -28,14 -14,10 C-26,18 -30,32 -18,36 Z'/><path d='M0,0 C12,-18 30,-22 36,-10 C40,2 28,14 14,10 C26,18 30,32 18,36 Z'/><path d='M-8,-6 L-20,-12 M-10,-2 L-24,-4 M-8,4 L-20,10' stroke-width='0.4'/><path d='M8,-6 L20,-12 M10,-2 L24,-4 M8,4 L20,10' stroke-width='0.4'/><path d='M-1,-18 Q-6,-26 -10,-24 M1,-18 Q6,-26 10,-24' stroke-width='0.6'/></g></g><g><path d='M388,12 C365,28 345,80 320,120 C305,142 292,152 280,158' stroke-width='1.6'/><path d='M375,22 L378,18 M355,55 L358,51 M335,88 L338,84' stroke-width='0.5'/><g transform='translate(280,158) scale(1.1)' stroke-width='1.2'><path d='M0,0 C-12,-18 -30,-22 -36,-10 C-40,2 -28,14 -14,10 Z'/><path d='M0,0 C12,-18 30,-22 36,-10 C40,2 28,14 14,10 Z'/><path d='M-8,-6 L-20,-12 M-10,-2 L-24,-4' stroke-width='0.4'/><path d='M8,-6 L20,-12 M10,-2 L24,-4' stroke-width='0.4'/></g></g><g><path d='M12,538 C35,518 55,465 80,425 C100,398 125,390 150,400 C168,408 178,420 185,430' stroke-width='1.6'/><path d='M25,528 L22,532 M45,495 L42,499 M65,462 L62,466' stroke-width='0.5'/><path d='M100,405 C108,398 116,401 114,410 Z' stroke-width='1.1'/></g><g><path d='M388,538 C365,518 345,465 320,425 C300,398 275,390 250,400 C232,408 222,420 215,430' stroke-width='1.6'/><path d='M375,528 L378,532 M355,495 L358,499' stroke-width='0.5'/><path d='M300,405 C292,398 284,401 286,410 Z' stroke-width='1.1'/></g></svg>");
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   Decoración 4 – Plumas de grafito con barbas detalladas y estrellas.
+   ══════════════════════════════════════════════════════════════════════════════ */
+.page-decor-4::before {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 550' fill='none' stroke='%23080808' stroke-width='0.7'><g><path d='M12,12 C38,32 58,85 88,125 C105,148 120,155 135,160' stroke-width='1.6'/><path d='M25,22 L22,18 M50,58 L47,54 M75,95 L72,91' stroke-width='0.5'/><circle cx='135' cy='160' r='2' fill='%23080808' stroke='none'/></g><g><path d='M388,12 C362,32 342,85 312,125 C295,148 280,155 265,160' stroke-width='1.6'/><path d='M375,22 L378,18 M350,58 L353,54' stroke-width='0.5'/><circle cx='265' cy='160' r='2' fill='%23080808' stroke='none'/></g><g><path d='M12,538 C38,515 58,458 88,420 C115,388 145,395 170,410 C185,420 192,432 195,440' stroke-width='1.6'/><path d='M25,528 L22,532 M50,492 L47,496 M75,455 L72,459' stroke-width='0.5'/><g transform='translate(195,440) rotate(-20) scale(0.55)' stroke-width='1.0'><path d='M0,-60 C4,-10 12,40 18,90' stroke-width='1.8'/><path d='M2,-50 C-8,-40 -22,-15 -32,15 M4,-30 C-10,-18 -28,12 -38,45 M6,-10 C-12,5 -32,42 -40,75' stroke-width='0.7'/><path d='M2,-50 C12,-40 26,-15 36,15 M4,-30 C14,-18 32,12 42,45' stroke-width='0.7'/></g></g><g><path d='M388,538 C362,515 342,458 312,420 C285,388 255,395 230,410 C215,420 208,432 205,440' stroke-width='1.6'/><path d='M375,528 L378,532 M350,492 L353,496' stroke-width='0.5'/><g transform='translate(205,440) rotate(20) scale(0.55)' stroke-width='1.0'><path d='M0,-60 C4,-10 12,40 18,90' stroke-width='1.8'/><path d='M2,-50 C-8,-40 -22,-15 -32,15 M4,-30 C-10,-18 -28,12 -38,45' stroke-width='0.7'/><path d='M2,-50 C12,-40 26,-15 36,15 M4,-30 C14,-18 32,12 42,45' stroke-width='0.7'/></g></g></svg>");
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   Decoración 5 – Rosas completas con pétalos sombreados (cross-hatching),
+   sépalos, espinas y capullos reventando en la base del corazón.
+   ══════════════════════════════════════════════════════════════════════════════ */
+.page-decor-5::before {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 550' fill='none' stroke='%23080808' stroke-width='0.7'><g><path d='M12,12 C35,28 55,80 80,120 C98,148 115,158 130,165' stroke-width='1.6'/><path d='M25,22 L22,18 M50,58 L47,54 M75,95 L72,91 M100,135 L97,131' stroke-width='0.5'/></g><g><path d='M388,12 C365,28 345,80 320,120 C302,148 285,158 270,165' stroke-width='1.6'/><path d='M375,22 L378,18 M350,58 L353,54' stroke-width='0.5'/></g><g><path d='M12,538 C35,518 55,468 80,430 C100,405 120,395 142,400 C158,405 168,415 175,425' stroke-width='1.6'/><path d='M25,528 L22,532 M50,492 L47,496 M75,455 L72,459' stroke-width='0.5'/><g transform='translate(175,425) scale(1.1)' stroke-width='1.2'><path d='M0,0 C-18,-8 -32,-4 -36,12 C-36,28 -18,42 0,46 C18,42 36,28 36,12 C32,-4 18,-8 0,0 Z'/><path d='M-8,4 C-22,10 -26,22 -18,30 C-10,38 10,38 18,30 C26,22 22,10 8,4 Z'/><path d='M-4,8 C-12,12 -16,18 -10,24 C-4,28 4,28 10,24 C16,18 12,12 4,8 Z'/><path d='M0,12 C-4,15 -6,18 -3,20 C0,22 3,20 6,18 C3,15 0,12 0,12 Z'/><path d='M-15,8 L-12,14 M-18,15 L-15,20 M-20,22 L-16,28 M15,8 L12,14 M18,15 L15,20 M20,22 L16,28' stroke-width='0.35'/><path d='M32,14 C44,10 56,18 56,18 C56,18 44,28 32,24' stroke-width='0.9'/><path d='M34,16 L48,14 M36,19 L50,17 M35,22 L49,20' stroke-width='0.3'/><path d='M-32,14 C-44,10 -56,18 -56,18 C-56,18 -44,28 -32,24' stroke-width='0.9'/><path d='M-34,16 L-48,14 M-36,19 L-50,17' stroke-width='0.3'/></g></g><g><path d='M388,538 C365,518 345,468 320,430 C300,405 280,395 258,400 C242,405 232,415 225,425' stroke-width='1.6'/><path d='M375,528 L378,532 M350,492 L353,496' stroke-width='0.5'/><g transform='translate(225,425) scale(1.1)' stroke-width='1.2'><path d='M0,0 C-18,-8 -32,-4 -36,12 C-36,28 -18,42 0,46 C18,42 36,28 36,12 Z'/><path d='M-8,4 C-22,10 -26,22 -18,30 C-10,38 10,38 18,30 Z'/><path d='M-4,8 C-12,12 -16,18 -10,24 Z'/><path d='M-15,8 L-12,14 M-18,15 L-15,20 M15,8 L12,14 M18,15 L15,20' stroke-width='0.35'/></g></g></svg>");
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   Decoración 6 – Hojas con nervaduras primarias y secundarias detalladas,
+   pétalos sueltos con degradado de hatching, espinas cortas.
+   ══════════════════════════════════════════════════════════════════════════════ */
+.page-decor-6::before {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 550' fill='none' stroke='%23080808' stroke-width='0.7'><g><path d='M12,12 C35,28 55,80 80,120 C100,145 120,158 140,168 C155,175 168,178 178,182' stroke-width='1.6'/><path d='M25,22 L22,18 M50,58 L47,54 M75,95 L72,91 M100,130 L97,126' stroke-width='0.5'/><path d='M55,68 C62,60 58,52 52,56 C46,62 50,70 55,68' stroke-width='0.9'/><path d='M52,61 L57,65 M51,64 L56,67' stroke-width='0.3'/><path d='M110,140 C118,132 126,136 124,145 Z' stroke-width='1.2'/><path d='M112,141 L122,136 M114,143 L124,138 M113,146 L123,141' stroke-width='0.35'/></g><g><path d='M388,12 C365,28 345,80 320,120 C300,145 280,158 260,168 C245,175 232,178 222,182' stroke-width='1.6'/><path d='M375,22 L378,18 M350,58 L353,54 M325,95 L328,91' stroke-width='0.5'/><path d='M345,68 C338,60 342,52 348,56 C354,62 350,70 345,68' stroke-width='0.9'/><path d='M290,140 C282,132 274,136 276,145 Z' stroke-width='1.2'/><path d='M288,141 L278,136 M286,143 L276,138' stroke-width='0.35'/></g><g><path d='M12,538 C35,518 55,465 80,430 C105,400 130,392 155,402 C170,410 180,422 186,432' stroke-width='1.6'/><path d='M25,528 L22,532 M50,492 L47,496 M75,455 L72,459' stroke-width='0.5'/></g><g><path d='M388,538 C365,518 345,465 320,430 C295,400 270,392 245,402 C230,410 220,422 214,432' stroke-width='1.6'/><path d='M375,528 L378,532 M350,492 L353,496' stroke-width='0.5'/></g></svg>");
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   Decoración 7 – Volutas victorianas con espirales detalladas y cross-hatching.
+   ══════════════════════════════════════════════════════════════════════════════ */
+.page-decor-7::before {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 550' fill='none' stroke='%23080808' stroke-width='0.7'><g><path d='M12,12 C28,25 42,18 52,30 C62,42 58,68 82,98 C100,122 118,142 145,155 C160,162 172,168 180,175' stroke-width='1.6'/><path d='M82,98 Q92,108 88,118' stroke-width='0.8'/><path d='M82,98 Q72,108 76,118' stroke-width='0.8'/><path d='M30,20 L27,16 M48,32 L45,28 M60,52 L57,48 M75,82 L72,78' stroke-width='0.5'/></g><g><path d='M388,12 C372,25 358,18 348,30 C338,42 342,68 318,98 C300,122 282,142 255,155 C240,162 228,168 220,175' stroke-width='1.6'/><path d='M318,98 Q308,108 312,118' stroke-width='0.8'/><path d='M318,98 Q328,108 324,118' stroke-width='0.8'/><path d='M370,20 L373,16 M352,32 L355,28' stroke-width='0.5'/></g><g><path d='M12,538 C28,525 42,532 52,520 C62,508 58,482 82,452 C100,428 118,410 145,398 C160,392 172,395 180,400' stroke-width='1.6'/><path d='M30,530 L27,534 M48,518 L45,522 M60,498 L57,502' stroke-width='0.5'/></g><g><path d='M388,538 C372,525 358,532 348,520 C338,508 342,482 318,452 C300,428 282,410 255,398 C240,392 228,395 220,400' stroke-width='1.6'/><path d='M370,530 L373,534 M352,518 L355,522' stroke-width='0.5'/></g></svg>");
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   Decoración 8 – Rosal silvestre: tallo principal con espinas alternadas,
+   rosas en distintos estados de apertura, hojas con nervaduras.
+   ══════════════════════════════════════════════════════════════════════════════ */
+.page-decor-8::before {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 550' fill='none' stroke='%23080808' stroke-width='0.7'><g><path d='M12,12 C35,28 55,80 80,120 C100,145 120,158 140,168 C155,175 165,178 175,182' stroke-width='1.6'/><path d='M25,22 L22,18 M50,58 L47,54 M75,95 L72,91' stroke-width='0.5'/><path d='M40,42 L36,38 M60,72 L56,68 M90,112 L86,108 M110,140 L106,136' stroke-width='0.6'/></g><g><path d='M388,12 C365,28 345,80 320,120 C300,145 280,158 260,168 C245,175 235,178 225,182' stroke-width='1.6'/><path d='M375,22 L378,18 M350,58 L353,54 M325,95 L328,91' stroke-width='0.5'/><path d='M360,42 L364,38 M340,72 L344,68 M310,112 L314,108' stroke-width='0.6'/></g><g><path d='M12,538 C35,518 55,465 80,430 C105,400 130,392 155,402 C170,410 180,422 186,432' stroke-width='1.6'/><path d='M25,528 L22,532 M50,492 L47,496 M75,455 L72,459' stroke-width='0.5'/><path d='M40,508 L36,512 M60,478 L56,482 M90,438 L86,442' stroke-width='0.6'/></g><g><path d='M388,538 C365,518 345,465 320,430 C295,400 270,392 245,402 C230,410 220,422 214,432' stroke-width='1.6'/><path d='M375,528 L378,532 M350,492 L353,496' stroke-width='0.5'/><path d='M360,508 L364,512 M340,478 L344,482' stroke-width='0.6'/></g></svg>");
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   Decoración 9 – Rosas de grafito con puntillismo (stippling) en los pétalos.
+   ══════════════════════════════════════════════════════════════════════════════ */
+.page-decor-9::before {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 550' fill='none' stroke='%23080808' stroke-width='0.7'><g><path d='M12,12 C35,28 55,80 80,120 C98,148 112,158 125,164' stroke-width='1.6'/><path d='M25,22 L22,18 M50,58 L47,54 M75,95 L72,91 M100,135 L97,131' stroke-width='0.5'/><g transform='translate(125,164) scale(0.95)' stroke-width='1.2'><path d='M0,0 C-18,-8 -32,-4 -36,12 C-36,28 -18,42 0,46 C18,42 36,28 36,12 Z'/><path d='M-8,4 C-22,10 -26,22 -18,30 Z'/><path d='M-4,8 C-12,12 -16,18 -10,24 Z'/><circle cx='-10' cy='15' r='0.6' fill='%23080808' stroke='none'/><circle cx='-5' cy='20' r='0.6' fill='%23080808' stroke='none'/><circle cx='-15' cy='22' r='0.6' fill='%23080808' stroke='none'/><circle cx='5' cy='12' r='0.6' fill='%23080808' stroke='none'/><circle cx='10' cy='18' r='0.6' fill='%23080808' stroke='none'/><circle cx='0' cy='25' r='0.6' fill='%23080808' stroke='none'/></g></g><g><path d='M388,12 C365,28 345,80 320,120 C302,148 288,158 275,164' stroke-width='1.6'/><path d='M375,22 L378,18 M350,58 L353,54' stroke-width='0.5'/><g transform='translate(275,164) scale(0.95)' stroke-width='1.2'><path d='M0,0 C-18,-8 -32,-4 -36,12 C-36,28 -18,42 0,46 Z'/><path d='M-8,4 C-22,10 -26,22 -18,30 Z'/><circle cx='-10' cy='15' r='0.6' fill='%23080808' stroke='none'/><circle cx='-5' cy='20' r='0.6' fill='%23080808' stroke='none'/></g></g><g><path d='M12,538 C35,518 55,465 80,430 C98,405 112,398 125,402' stroke-width='1.6'/><path d='M25,528 L22,532 M50,492 L47,496' stroke-width='0.5'/><g transform='translate(125,402) scale(0.95)' stroke-width='1.2'><path d='M0,0 C-18,-8 -32,-4 -36,12 C-36,28 -18,42 0,46 Z'/><circle cx='-10' cy='15' r='0.6' fill='%23080808' stroke='none'/><circle cx='-5' cy='20' r='0.6' fill='%23080808' stroke='none'/></g></g><g><path d='M388,538 C365,518 345,465 320,430 C302,405 288,398 275,402' stroke-width='1.6'/><path d='M375,528 L378,532 M350,492 L353,496' stroke-width='0.5'/><g transform='translate(275,402) scale(0.95)' stroke-width='1.2'><path d='M0,0 C-18,-8 -32,-4 -36,12 C-36,28 -18,42 0,46 Z'/><circle cx='-10' cy='15' r='0.6' fill='%23080808' stroke='none'/></g></g></svg>");
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   Decoración 10 – Epílogo: Corona de laurel y rosas cerrando la punta
+   inferior del corazón con un punto focal de convergencia.
+   ══════════════════════════════════════════════════════════════════════════════ */
+.page-decor-10::before {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 550' fill='none' stroke='%23080808' stroke-width='0.7'><g><path d='M12,12 C35,28 55,80 80,120 C100,145 120,158 140,168 C155,175 165,180 172,185' stroke-width='1.6'/><path d='M25,22 L22,18 M50,58 L47,54 M75,95 L72,91' stroke-width='0.5'/></g><g><path d='M388,12 C365,28 345,80 320,120 C300,145 280,158 260,168 C245,175 235,180 228,185' stroke-width='1.6'/><path d='M375,22 L378,18 M350,58 L353,54' stroke-width='0.5'/></g><g><path d='M12,538 C35,515 65,440 105,405 C130,385 158,398 180,418 C192,430 198,440 200,448' stroke-width='1.6'/><path d='M25,528 L22,532 M50,492 L47,496 M75,455 L72,459 M100,420 L97,424' stroke-width='0.5'/><path d='M388,538 C365,515 335,440 295,405 C270,385 242,398 220,418 C208,430 202,440 200,448' stroke-width='1.6'/><path d='M375,528 L378,532 M350,492 L353,496 M325,455 L328,459' stroke-width='0.5'/><circle cx='200' cy='448' r='3' fill='%23080808' stroke='none'/><path d='M190,445 L195,440 M210,445 L205,440' stroke-width='0.6'/></g></svg>");
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   Decoración 11 – Página en blanco: Enredadera con zarcillos, capullos
+   cerrados y puntillismo delicado.
+   ══════════════════════════════════════════════════════════════════════════════ */
+.page-decor-11::before {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 550' fill='none' stroke='%23080808' stroke-width='0.7'><g><path d='M12,12 C32,25 52,72 75,110 C92,138 108,152 128,162 C145,170 158,174 168,178' stroke-width='1.6'/><path d='M25,22 L22,18 M48,55 L45,51 M70,90 L67,86 M92,122 L89,118' stroke-width='0.5'/><path d='M60,72 C66,66 72,68 70,76 Z' stroke-width='1.0'/><path d='M62,73 L68,69 M63,75 L69,71' stroke-width='0.3'/><path d='M115,150 C120,145 126,148 124,155 Z' stroke-width='1.0'/><path d='M128,162 Q134,158 130,168' stroke-width='0.6'/></g><g><path d='M388,12 C368,25 348,72 325,110 C308,138 292,152 272,162 C255,170 242,174 232,178' stroke-width='1.6'/><path d='M375,22 L378,18 M352,55 L355,51 M330,90 L333,86' stroke-width='0.5'/><path d='M340,72 C334,66 328,68 330,76 Z' stroke-width='1.0'/><path d='M272,162 Q266,158 270,168' stroke-width='0.6'/></g><g><path d='M12,538 C32,525 52,478 75,440 C98,408 122,398 148,405 C165,412 175,425 182,435' stroke-width='1.6'/><path d='M25,528 L22,532 M48,495 L45,499 M70,460 L67,464' stroke-width='0.5'/></g><g><path d='M388,538 C368,525 348,478 325,440 C302,408 278,398 252,405 C235,412 225,425 218,435' stroke-width='1.6'/><path d='M375,528 L378,532 M352,495 L355,499' stroke-width='0.5'/></g></svg>");
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   Decoración 12 – Página en blanco: Peonías con cross-hatching y hojas
+   detalladas con nervaduras secundarias.
+   ══════════════════════════════════════════════════════════════════════════════ */
+.page-decor-12::before {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 550' fill='none' stroke='%23080808' stroke-width='0.7'><g><path d='M12,12 C38,30 58,82 85,125 C102,150 118,160 135,168 C150,174 162,178 172,182' stroke-width='1.6'/><path d='M28,25 L25,21 M52,60 L49,56 M78,98 L75,94 M102,132 L99,128' stroke-width='0.5'/><path d='M65,78 C72,70 68,62 62,66 C56,72 60,78 65,78' stroke-width='0.9'/><path d='M62,70 L67,74 M61,73 L66,76' stroke-width='0.3'/></g><g><path d='M388,12 C362,30 342,82 315,125 C298,150 282,160 265,168 C250,174 238,178 228,182' stroke-width='1.6'/><path d='M372,25 L375,21 M348,60 L351,56 M322,98 L325,94' stroke-width='0.5'/><path d='M335,78 C328,70 332,62 338,66 C344,72 340,78 335,78' stroke-width='0.9'/></g><g><path d='M12,538 C38,518 58,468 85,428 C108,398 132,390 158,400 C172,408 182,420 188,432' stroke-width='1.6'/><path d='M28,525 L25,529 M52,490 L49,494 M78,452 L75,456' stroke-width='0.5'/><path d='M120,398 C128,390 136,394 134,402 Z' stroke-width='1.1'/><path d='M122,399 L132,394 M124,401 L134,396' stroke-width='0.35'/></g><g><path d='M388,538 C362,518 342,468 315,428 C292,398 268,390 242,400 C228,408 218,420 212,432' stroke-width='1.6'/><path d='M372,525 L375,529 M348,490 L351,494' stroke-width='0.5'/><path d='M280,398 C272,390 264,394 266,402 Z' stroke-width='1.1'/></g></svg>");
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   Decoración 13 – Página en blanco: Lirios con degradados de hatching
+   y estrellas como puntos de convergencia del corazón.
+   ══════════════════════════════════════════════════════════════════════════════ */
+.page-decor-13::before {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 550' fill='none' stroke='%23080808' stroke-width='0.7'><g><path d='M12,12 C35,28 55,78 78,118 C95,145 112,155 130,162 C148,168 162,172 175,178' stroke-width='1.6'/><path d='M25,22 L22,18 M48,55 L45,51 M72,92 L69,88 M95,128 L92,124' stroke-width='0.5'/><polygon points='175,178 177,180 180,180 178,182 179,185 177,183 175,185 176,182 174,180' fill='%23080808'/></g><g><path d='M388,12 C365,28 345,78 322,118 C305,145 288,155 270,162 C252,168 238,172 225,178' stroke-width='1.6'/><path d='M375,22 L378,18 M352,55 L355,51 M328,92 L331,88' stroke-width='0.5'/><polygon points='225,178 227,180 230,180 228,182 229,185 227,183 225,185 226,182 224,180' fill='%23080808'/></g><g><path d='M12,538 C35,518 55,472 78,432 C98,405 120,395 145,402 C162,410 172,422 180,435' stroke-width='1.6'/><path d='M25,528 L22,532 M48,495 L45,499 M72,458 L69,462' stroke-width='0.5'/></g><g><path d='M388,538 C365,518 345,472 322,432 C302,405 280,395 255,402 C238,410 228,422 220,435' stroke-width='1.6'/><path d='M375,528 L378,532 M352,495 L355,499' stroke-width='0.5'/></g></svg>");
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   Decoración 14 – Página en blanco: Camelias con sombras difuminadas
+   y ramas convergentes que cierran el corazón en la base.
+   ══════════════════════════════════════════════════════════════════════════════ */
+.page-decor-14::before {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 550' fill='none' stroke='%23080808' stroke-width='0.7'><g><path d='M12,12 C35,28 55,78 78,118 C98,145 118,158 138,166 C155,172 168,176 178,180' stroke-width='1.6'/><path d='M25,22 L22,18 M48,55 L45,51 M72,92 L69,88 M98,130 L95,126' stroke-width='0.5'/><path d='M60,72 C67,64 63,56 57,60 C52,66 56,74 60,72' stroke-width='0.9'/><path d='M57,64 L62,68 M56,67 L61,70' stroke-width='0.3'/></g><g><path d='M388,12 C365,28 345,78 322,118 C302,145 282,158 262,166 C245,172 232,176 222,180' stroke-width='1.6'/><path d='M375,22 L378,18 M352,55 L355,51 M328,92 L331,88' stroke-width='0.5'/><path d='M340,72 C333,64 337,56 343,60 C348,66 344,74 340,72' stroke-width='0.9'/></g><g><path d='M12,538 C35,515 62,442 100,408 C128,385 158,398 180,418 C195,432 200,442 202,450' stroke-width='1.6'/><path d='M25,528 L22,532 M50,492 L47,496 M78,452 L75,456' stroke-width='0.5'/><path d='M388,538 C365,515 338,442 300,408 C272,385 242,398 220,418 C205,432 200,442 198,450' stroke-width='1.6'/><path d='M375,528 L378,532 M350,492 L353,496 M322,452 L325,456' stroke-width='0.5'/><circle cx='200' cy='450' r='2.5' fill='%23080808' stroke='none'/></g></svg>");
+}
+
+@keyframes fade-in-ui {
+  to {
+    opacity: 1;
+  }
+}
+
+
